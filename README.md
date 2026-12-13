@@ -99,3 +99,6 @@ Model dilatih dengan Python 3.13, scikit-learn 1.6.1, pandas 2.2.3, dan numpy 2.
 
 ## Link Google Colab
 https://colab.research.google.com/drive/1NoXXgElFdbc5cRgWubppioH1DBs7vsRu?usp=sharing
+
+## Link Drive Demo
+https://drive.google.com/drive/folders/1tpTFYNR_8g1jL-b6VdJgaLz5gP7I4X3X?usp=sharing
