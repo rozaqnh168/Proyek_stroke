@@ -1,100 +1,274 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prediksi Risiko Stroke</title>
-<style>
-  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.4; }
-  label { display: block; margin-top: .75rem; }
-  input, select { width: 100%; padding: .4rem; box-sizing: border-box; }
-  button { margin-top: 1rem; padding: .5rem 1rem; }
-  #hasil { margin-top: 1.5rem; padding: .75rem; border: 1px solid #999; display: none; }
-  #hasil.galat { border-color: #b00; color: #b00; }
-  table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
-  th, td { border-bottom: 1px solid #ddd; padding: .3rem; text-align: left; }
-  small { color: #555; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eff6ff">
+  <title>StrokeCare — Prediksi Risiko Stroke</title>
+  <style>
+    :root {
+      --blue-950: #102a56;
+      --blue-900: #163b73;
+      --blue-800: #1d4ed8;
+      --blue-700: #2563eb;
+      --blue-600: #2f6fed;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --ink: #172b4d;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --surface: #ffffff;
+      --bg: #f5f8fd;
+      --danger: #b42318;
+      --success: #067647;
+      --shadow: 0 18px 50px rgba(31, 65, 114, .09);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 42px 20px 56px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% -15%, rgba(96, 165, 250, .20), transparent 42%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    .page { width: min(100%, 900px); margin: 0 auto; }
+    .hero { text-align: center; margin: 0 auto 28px; }
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      margin-bottom: 14px;
+      border-radius: 17px;
+      color: white;
+      background: linear-gradient(145deg, #438cf5, #1d4ed8);
+      box-shadow: 0 9px 22px rgba(37, 99, 235, .25);
+      font-size: 25px;
+      font-weight: 800;
+    }
+    h1 { margin: 0; color: var(--blue-950); font-size: clamp(27px, 4vw, 36px); letter-spacing: -.8px; line-height: 1.2; }
+    .hero p { margin: 10px auto 0; max-width: 610px; color: var(--muted); font-size: 14px; }
+    .model-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 17px;
+      padding: 7px 12px;
+      border: 1px solid #d8e6fb;
+      border-radius: 999px;
+      background: rgba(255,255,255,.8);
+      color: #49627f;
+      font-size: 11px;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+    .panel {
+      padding: clamp(20px, 4vw, 34px);
+      border: 1px solid rgba(218, 229, 243, .9);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .section-heading { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 25px; }
+    .section-icon {
+      display: grid; place-items: center; flex: 0 0 42px; height: 42px;
+      border-radius: 13px; background: var(--blue-50); color: var(--blue-700); font-size: 20px;
+    }
+    h2 { margin: 0; color: var(--blue-950); font-size: 18px; letter-spacing: -.2px; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    form { margin: 0; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 20px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label { display: block; margin-bottom: 7px; color: #334766; font-size: 13px; font-weight: 650; }
+    .control-wrap { position: relative; }
+    input, select {
+      display: block; width: 100%; min-height: 47px; padding: 11px 13px;
+      border: 1px solid #d7e0ec; border-radius: 10px; outline: none;
+      color: #1e3557; background: #fff; font: inherit; font-size: 14px;
+      transition: border-color .18s, box-shadow .18s, background .18s;
+    }
+    select { cursor: pointer; }
+    input:hover, select:hover { border-color: #a9c4eb; }
+    input:focus, select:focus {
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 3px rgba(47, 111, 237, .12);
+    }
+    .hint { display: block; margin-top: 5px; color: #8a9ab0; font-size: 11px; }
+    .form-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin-top: 27px; padding-top: 22px; border-top: 1px solid #edf1f6;
+    }
+    .privacy-note { display: flex; align-items: center; gap: 8px; color: #718198; font-size: 11px; }
+    .privacy-note span { color: var(--blue-700); font-size: 15px; }
+    button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 48px; padding: 0 24px; border: 0; border-radius: 10px;
+      color: white; background: linear-gradient(135deg, #347cf0, #1d4ed8);
+      box-shadow: 0 7px 16px rgba(37, 99, 235, .22);
+      font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: transform .15s, box-shadow .15s, opacity .15s;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(37, 99, 235, .27); }
+    button:active { transform: translateY(0); }
+    button:disabled { cursor: wait; opacity: .7; transform: none; }
+    .result {
+      display: none; margin-top: 22px; padding: 22px 24px;
+      border: 1px solid #bfdbfe; border-radius: 16px; background: #f0f7ff;
+    }
+    .result.show { display: block; animation: appear .25s ease-out; }
+    .result.galat { border-color: #fecaca; background: #fff5f5; color: var(--danger); }
+    .result-top { display: flex; align-items: center; gap: 12px; }
+    .result-symbol {
+      display: grid; place-items: center; flex: 0 0 42px; height: 42px;
+      border-radius: 13px; background: #dbeafe; color: var(--blue-800); font-size: 20px;
+    }
+    .result h3 { margin: 0; color: var(--blue-950); font-size: 16px; }
+    .result .sub { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .probability { margin: 18px 0 4px; color: var(--blue-800); font-size: clamp(30px, 5vw, 40px); font-weight: 800; letter-spacing: -1px; }
+    .result small { color: #64748b; }
+    .history-panel { margin-top: 24px; padding: 25px 28px; border: 1px solid #e2eaf4; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px rgba(31,65,114,.05); }
+    .history-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .history-head h2 { font-size: 16px; }
+    .history-count { padding: 5px 10px; border-radius: 999px; color: #315f9f; background: var(--blue-50); font-size: 11px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 12px; }
+    th { padding: 12px 13px; color: #60738e; background: #f7faff; text-align: left; font-weight: 700; }
+    td { padding: 13px; border-bottom: 1px solid #edf1f6; color: #3d506b; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .empty-state { padding: 24px 12px; color: #91a0b4; text-align: center; font-size: 12px; }
+    .footer { margin-top: 22px; color: #91a0b4; text-align: center; font-size: 11px; }
+    @keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 620px) {
+      body { padding: 27px 13px 38px; }
+      .form-grid { grid-template-columns: 1fr; gap: 16px; }
+      .field.full { grid-column: auto; }
+      .form-footer { align-items: stretch; flex-direction: column; }
+      button { width: 100%; }
+      .history-panel { padding: 20px 15px; }
+      .model-info { max-width: 100%; border-radius: 12px; line-height: 1.5; }
+    }
+  </style>
 </head>
 <body>
-<h1>Prediksi Risiko Stroke</h1>
-<p><small id="info"></small></p>
+  <main class="page">
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true">+</div>
+      <h1>Prediksi Risiko Stroke</h1>
+      <p>Dalam hal ini hanya diperuntukkan sebagai tugas Mata Kuliah Pembelajaran Mesin, bukan prediksi stroke resmi secara medis.</p>
+      <div class="model-info"><span class="status-dot"></span><span id="info">Memuat informasi model...</span></div>
+    </header>
 
-<form id="formulir" novalidate>
-  <label>Model
-    <select name="model">
-      <option value="lr">Logistic Regression</option>
-      <option value="rf">Random Forest</option>
-    </select>
-  </label>
-  <label>Gender
-    <select name="gender">
-      <option>Male</option>
-      <option>Female</option>
-      <option>Other</option>
-    </select>
-  </label>
-  <label>Usia (0–120)
-    <input name="age" type="number" step="0.1" value="55">
-  </label>
-  <label>Hipertensi
-    <select name="hypertension">
-      <option value="0">Tidak</option>
-      <option value="1">Ya</option>
-    </select>
-  </label>
-  <label>Penyakit jantung
-    <select name="heart_disease">
-      <option value="0">Tidak</option>
-      <option value="1">Ya</option>
-    </select>
-  </label>
-  <label>Pernah menikah
-    <select name="ever_married">
-      <option>Yes</option>
-      <option>No</option>
-    </select>
-  </label>
-  <label>Jenis pekerjaan
-    <select name="work_type">
-      <option>Private</option>
-      <option>Self-employed</option>
-      <option>Govt_job</option>
-      <option>children</option>
-      <option>Never_worked</option>
-    </select>
-  </label>
-  <label>Tempat tinggal
-    <select name="Residence_type">
-      <option>Urban</option>
-      <option>Rural</option>
-    </select>
-  </label>
-  <label>Rata-rata glukosa (40–400)
-    <input name="avg_glucose_level" type="number" step="0.01" value="105.5">
-  </label>
-  <label>BMI (10–100)
-    <input name="bmi" type="number" step="0.1" value="27.5">
-  </label>
-  <label>Status merokok
-    <select name="smoking_status">
-      <option>never smoked</option>
-      <option>formerly smoked</option>
-      <option>smokes</option>
-      <option>Unknown</option>
-    </select>
-  </label>
-  <button type="submit">Prediksi</button>
-</form>
+    <section class="panel" aria-labelledby="form-title">
+      <div class="section-heading">
+        <div class="section-icon" aria-hidden="true">⌘</div>
+        <div>
+          <h2 id="form-title">Data Pasien</h2>
+          <p>Lengkapi seluruh informasi berikut untuk menjalankan prediksi.</p>
+        </div>
+      </div>
 
-<div id="hasil"></div>
+      <form id="formulir" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="model">Model prediksi</label>
+            <select id="model" name="model">
+              <option value="lr">Logistic Regression</option>
+              <option value="rf">Random Forest</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender">
+              <option>Male</option><option>Female</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="age">Usia (0–120 tahun)</label>
+            <input id="age" name="age" type="number" min="0" max="120" step="0.1" value="55" required>
+          </div>
+          <div class="field">
+            <label for="hypertension">Hipertensi</label>
+            <select id="hypertension" name="hypertension">
+              <option value="0">Tidak</option><option value="1">Ya</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="heart_disease">Penyakit jantung</label>
+            <select id="heart_disease" name="heart_disease">
+              <option value="0">Tidak</option><option value="1">Ya</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ever_married">Pernah menikah</label>
+            <select id="ever_married" name="ever_married">
+              <option>Yes</option><option>No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="work_type">Jenis pekerjaan</label>
+            <select id="work_type" name="work_type">
+              <option>Private</option><option>Self-employed</option><option>Govt_job</option><option>children</option><option>Never_worked</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="Residence_type">Tempat tinggal</label>
+            <select id="Residence_type" name="Residence_type">
+              <option>Urban</option><option>Rural</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="avg_glucose_level">Rata-rata glukosa (40–400)</label>
+            <input id="avg_glucose_level" name="avg_glucose_level" type="number" min="40" max="400" step="0.01" value="105.5" required>
+            <span class="hint">Satuan mengikuti data pelatihan model.</span>
+          </div>
+          <div class="field">
+            <label for="bmi">BMI (10–100)</label>
+            <input id="bmi" name="bmi" type="number" min="10" max="100" step="0.1" value="27.5" required>
+          </div>
+          <div class="field full">
+            <label for="smoking_status">Status merokok</label>
+            <select id="smoking_status" name="smoking_status">
+              <option>never smoked</option><option>formerly smoked</option><option>smokes</option><option>Unknown</option>
+            </select>
+          </div>
+        </div>
 
-<table>
-  <thead>
-    <tr><th>#</th><th>Model</th><th>Usia</th><th>Glukosa</th><th>BMI</th><th>Peluang</th><th>Keputusan</th></tr>
-  </thead>
-  <tbody id="riwayat"></tbody>
-</table>
+        <div class="form-footer">
+          <div class="privacy-note"><span aria-hidden="true">ⓘ</span> Data digunakan untuk prediksi pada sesi ini.</div>
+          <button id="tombol-prediksi" type="submit"><span aria-hidden="true">✦</span> Prediksi Risiko</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="hasil" class="result" aria-live="polite"></section>
+
+    <section class="history-panel" aria-labelledby="history-title">
+      <div class="history-head">
+        <div>
+          <h2 id="history-title">Riwayat Prediksi</h2>
+          <p style="margin:4px 0 0;color:#8796aa;font-size:12px">Hasil prediksi selama halaman ini dibuka.</p>
+        </div>
+        <span class="history-count" id="jumlah-riwayat">0 data</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Model</th><th>Usia</th><th>Glukosa</th><th>BMI</th><th>Peluang</th><th>Keputusan</th></tr>
+          </thead>
+          <tbody id="riwayat">
+            <tr id="baris-kosong"><td colspan="7" class="empty-state">Belum ada prediksi. Hasil akan muncul di sini.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">StrokeCare · Sistem estimasi risiko berbasis machine learning</footer>
+  </main>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -104,6 +278,8 @@ let nomor = 0;
 fetch("api/info").then(r => r.json()).then(m => {
   const { lr, rf } = m.models;
   $("info").textContent = `${lr.name} (τ=${lr.threshold}), ${rf.name} (τ=${rf.threshold}), scikit-learn ${m.versi["scikit-learn"]}`;
+}).catch(() => {
+  $("info").textContent = "Informasi model tidak dapat dimuat";
 });
 
 $("formulir").addEventListener("submit", async (e) => {
@@ -112,7 +288,12 @@ $("formulir").addEventListener("submit", async (e) => {
   for (const k of angka) data[k] = data[k].trim() === "" ? null : Number(data[k]);
 
   const kotak = $("hasil");
-  kotak.style.display = "block";
+  const tombol = $("tombol-prediksi");
+  kotak.className = "result show";
+  kotak.textContent = "Sedang memproses prediksi...";
+  tombol.disabled = true;
+  tombol.textContent = "Memproses...";
+
   try {
     const r = await fetch("api/prediksi", {
       method: "POST",
@@ -122,26 +303,31 @@ $("formulir").addEventListener("submit", async (e) => {
     const j = await r.json();
 
     if (!r.ok) {
-      kotak.className = "galat";
-      kotak.textContent = `Ditolak server (${r.status}): ${j.galat}`;
+      kotak.className = "result show galat";
+      kotak.textContent = `Prediksi tidak dapat diproses (${r.status}): ${j.galat}`;
       return;
     }
 
-    kotak.className = "";
-    kotak.innerHTML = `<strong></strong><br>Peluang stroke: <span></span><br><small></small>`;
-    kotak.querySelector("strong").textContent = j.label;
-    kotak.querySelector("span").textContent = `${(j.peluang_stroke * 100).toFixed(2)}%`;
-    kotak.querySelector("small").textContent =
-      `${j.nama_model}, threshold ${j.threshold}`;
+    kotak.className = "result show";
+    kotak.innerHTML = `<div class="result-top"><div class="result-symbol" aria-hidden="true">✓</div><div><h3></h3><p class="sub">Hasil estimasi dari model yang dipilih</p></div></div><div class="probability"></div><small></small>`;
+    kotak.querySelector("h3").textContent = j.label;
+    kotak.querySelector(".probability").textContent = `${(j.peluang_stroke * 100).toFixed(2)}%`;
+    kotak.querySelector("small").textContent = `${j.nama_model} · threshold ${j.threshold}`;
 
+    const kosong = $("baris-kosong");
+    if (kosong) kosong.remove();
     const tr = document.createElement("tr");
-    for (const v of [++nomor, j.nama_model, data.age, data.avg_glucose_level, data.bmi, j.peluang_stroke.toFixed(4), j.label]) {
+    for (const v of [++nomor, j.nama_model, data.age, data.avg_glucose_level, data.bmi, `${(j.peluang_stroke * 100).toFixed(2)}%`, j.label]) {
       tr.appendChild(document.createElement("td")).textContent = v;
     }
     $("riwayat").prepend(tr);
+    $("jumlah-riwayat").textContent = `${nomor} data`;
   } catch (err) {
-    kotak.className = "galat";
+    kotak.className = "result show galat";
     kotak.textContent = `Server tidak dapat dihubungi: ${err}`;
+  } finally {
+    tombol.disabled = false;
+    tombol.innerHTML = '<span aria-hidden="true">✦</span> Prediksi Risiko';
   }
 });
 </script>
