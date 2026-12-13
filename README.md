@@ -96,3 +96,6 @@ Jika input tidak valid, server membalas status 400 dengan isi `{"galat": "..."}`
 ## Versi Library
 
 Model dilatih dengan Python 3.13, scikit-learn 1.6.1, pandas 2.2.3, dan numpy 2.4.6. Gunakan versi yang sama (lihat `requirements.txt`) supaya file `.joblib` bisa dimuat dengan benar.
+
+## Link Google Colab
+https://colab.research.google.com/drive/1NoXXgElFdbc5cRgWubppioH1DBs7vsRu?usp=sharing
