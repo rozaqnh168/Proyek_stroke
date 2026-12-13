@@ -3,229 +3,145 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prediksi Risiko Stroke — Flask ML</title>
+<title>Prediksi Risiko Stroke</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1d2b36; }
-  h1 { font-size: 1.45rem; color: #028090; margin-bottom: .25rem; }
-  .info { font-size: .85rem; color: #5a6b7b; margin-bottom: 1rem; }
-  .disclaimer { font-size: .85rem; background: #fff8e6; border-left: 4px solid #d97706; padding: .65rem .9rem; border-radius: 6px; margin-bottom: 1.2rem; color: #78350f; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; }
-  label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: .25rem; }
-  input, select { width: 100%; padding: .5rem; font-size: .95rem; box-sizing: border-box; border: 1px solid #c9d3da; border-radius: 6px; background: #fff; }
-  .full { grid-column: 1 / -1; }
-  button { margin-top: 1rem; padding: .65rem 1.5rem; font-size: 1rem; background: #028090; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
-  button:hover { background: #026875; }
-  #hasil { margin-top: 1.2rem; padding: 1rem; border-radius: 8px; background: #f4fafb; display: none; }
-  #hasil.galat { background: #fdf3f2; color: #a33; }
-  .label { font-size: 1.25rem; font-weight: 700; }
-  .batang { height: 14px; background: #e3e9ed; border-radius: 7px; overflow: hidden; margin: .5rem 0; }
-  .isi { height: 100%; background: #00a896; width: 0; transition: width .25s; }
-  table { width: 100%; border-collapse: collapse; margin-top: 1.2rem; font-size: .83rem; }
-  th, td { border-bottom: 1px solid #e3e9ed; padding: .4rem; text-align: left; }
-  th.num, td.num { text-align: right; }
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.4; }
+  label { display: block; margin-top: .75rem; }
+  input, select { width: 100%; padding: .4rem; box-sizing: border-box; }
+  button { margin-top: 1rem; padding: .5rem 1rem; }
+  #hasil { margin-top: 1.5rem; padding: .75rem; border: 1px solid #999; display: none; }
+  #hasil.galat { border-color: #b00; color: #b00; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+  th, td { border-bottom: 1px solid #ddd; padding: .3rem; text-align: left; }
+  small { color: #555; }
 </style>
 </head>
 <body>
-<h1>Sistem Prediksi Risiko Stroke</h1>
-<div class="info" id="info">Memuat informasi model...</div>
-
-<div class="disclaimer">
-  <strong>Pernyataan Akademik:</strong> Aplikasi ini dibuat hanya untuk latihan akademik mata kuliah Pembelajaran Mesin dan <strong>bukan merupakan alat diagnosis medis</strong>.
-</div>
+<h1>Prediksi Risiko Stroke</h1>
+<p><small id="info"></small></p>
 
 <form id="formulir" novalidate>
-  <div class="grid">
-    <div class="full">
-      <label for="model">Pilih Model</label>
-      <select id="model">
-        <option value="lr">Model A — Logistic Regression</option>
-        <option value="rf">Model B — Random Forest</option>
-      </select>
-    </div>
-
-    <div>
-      <label for="gender">Gender</label>
-      <select id="gender">
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
-        <option value="Other">Other</option>
-      </select>
-    </div>
-
-    <div>
-      <label for="age">Usia / Age (0–120)</label>
-      <input id="age" type="number" step="0.1" value="55">
-    </div>
-
-    <div>
-      <label for="hypertension">Hipertensi (Hypertension)</label>
-      <select id="hypertension">
-        <option value="0">0 (Tidak)</option>
-        <option value="1">1 (Ya)</option>
-      </select>
-    </div>
-
-    <div>
-      <label for="heart_disease">Penyakit Jantung (Heart Disease)</label>
-      <select id="heart_disease">
-        <option value="0">0 (Tidak)</option>
-        <option value="1">1 (Ya)</option>
-      </select>
-    </div>
-
-    <div>
-      <label for="ever_married">Pernah Menikah (Ever Married)</label>
-      <select id="ever_married">
-        <option value="Yes">Yes</option>
-        <option value="No">No</option>
-      </select>
-    </div>
-
-    <div>
-      <label for="work_type">Jenis Pekerjaan (Work Type)</label>
-      <select id="work_type">
-        <option value="Private">Private</option>
-        <option value="Self-employed">Self-employed</option>
-        <option value="Govt_job">Govt_job</option>
-        <option value="children">children</option>
-        <option value="Never_worked">Never_worked</option>
-      </select>
-    </div>
-
-    <div>
-      <label for="Residence_type">Tempat Tinggal (Residence Type)</label>
-      <select id="Residence_type">
-        <option value="Urban">Urban</option>
-        <option value="Rural">Rural</option>
-      </select>
-    </div>
-
-    <div>
-      <label for="avg_glucose_level">Rata-rata Glukosa (40–400)</label>
-      <input id="avg_glucose_level" type="number" step="0.01" value="105.5">
-    </div>
-
-    <div>
-      <label for="bmi">BMI (10–100)</label>
-      <input id="bmi" type="number" step="0.1" value="27.5">
-    </div>
-
-    <div>
-      <label for="smoking_status">Status Merokok (Smoking Status)</label>
-      <select id="smoking_status">
-        <option value="never smoked">never smoked</option>
-        <option value="formerly smoked">formerly smoked</option>
-        <option value="smokes">smokes</option>
-        <option value="Unknown">Unknown</option>
-      </select>
-    </div>
-  </div>
-
-  <button type="submit">Prediksi Risiko Stroke</button>
+  <label>Model
+    <select name="model">
+      <option value="lr">Logistic Regression</option>
+      <option value="rf">Random Forest</option>
+    </select>
+  </label>
+  <label>Gender
+    <select name="gender">
+      <option>Male</option>
+      <option>Female</option>
+      <option>Other</option>
+    </select>
+  </label>
+  <label>Usia (0–120)
+    <input name="age" type="number" step="0.1" value="55">
+  </label>
+  <label>Hipertensi
+    <select name="hypertension">
+      <option value="0">Tidak</option>
+      <option value="1">Ya</option>
+    </select>
+  </label>
+  <label>Penyakit jantung
+    <select name="heart_disease">
+      <option value="0">Tidak</option>
+      <option value="1">Ya</option>
+    </select>
+  </label>
+  <label>Pernah menikah
+    <select name="ever_married">
+      <option>Yes</option>
+      <option>No</option>
+    </select>
+  </label>
+  <label>Jenis pekerjaan
+    <select name="work_type">
+      <option>Private</option>
+      <option>Self-employed</option>
+      <option>Govt_job</option>
+      <option>children</option>
+      <option>Never_worked</option>
+    </select>
+  </label>
+  <label>Tempat tinggal
+    <select name="Residence_type">
+      <option>Urban</option>
+      <option>Rural</option>
+    </select>
+  </label>
+  <label>Rata-rata glukosa (40–400)
+    <input name="avg_glucose_level" type="number" step="0.01" value="105.5">
+  </label>
+  <label>BMI (10–100)
+    <input name="bmi" type="number" step="0.1" value="27.5">
+  </label>
+  <label>Status merokok
+    <select name="smoking_status">
+      <option>never smoked</option>
+      <option>formerly smoked</option>
+      <option>smokes</option>
+      <option>Unknown</option>
+    </select>
+  </label>
+  <button type="submit">Prediksi</button>
 </form>
 
-<div id="hasil">
-  <div class="label" id="h-label"></div>
-  <div>Model: <strong id="h-model"></strong> | Threshold (&tau;): <strong id="h-tau"></strong></div>
-  <div>Peluang stroke: <strong id="h-peluang"></strong></div>
-  <div class="batang"><div class="isi" id="h-batang"></div></div>
-  <div class="info" id="h-waktu"></div>
-</div>
+<div id="hasil"></div>
 
 <table>
   <thead>
-    <tr>
-      <th>#</th>
-      <th>Model</th>
-      <th class="num">Usia</th>
-      <th class="num">Glukosa</th>
-      <th class="num">BMI</th>
-      <th class="num">Peluang</th>
-      <th>Keputusan</th>
-    </tr>
+    <tr><th>#</th><th>Model</th><th>Usia</th><th>Glukosa</th><th>BMI</th><th>Peluang</th><th>Keputusan</th></tr>
   </thead>
   <tbody id="riwayat"></tbody>
 </table>
 
 <script>
-const API_INFO = "api/info";
-const API_PREDIKSI = "api/prediksi";
+const $ = (id) => document.getElementById(id);
+const angka = ["age", "hypertension", "heart_disease", "avg_glucose_level", "bmi"];
 let nomor = 0;
 
-fetch(API_INFO).then(r => r.json()).then(m => {
-  const lr = m.models.lr, rf = m.models.rf;
-  document.getElementById("info").textContent =
-    `${lr.name} (τ=${lr.threshold}) & ${rf.name} (τ=${rf.threshold}) | scikit-learn ${m.versi["scikit-learn"]}`;
+fetch("api/info").then(r => r.json()).then(m => {
+  const { lr, rf } = m.models;
+  $("info").textContent = `${lr.name} (τ=${lr.threshold}), ${rf.name} (τ=${rf.threshold}), scikit-learn ${m.versi["scikit-learn"]}`;
 });
 
-function parseAngka(id) {
-  const raw = document.getElementById(id).value.trim();
-  return raw === "" ? null : Number(raw);
-}
-
-document.getElementById("formulir").addEventListener("submit", async (e) => {
+$("formulir").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const data = {
-    model: document.getElementById("model").value,
-    gender: document.getElementById("gender").value,
-    age: parseAngka("age"),
-    hypertension: parseAngka("hypertension"),
-    heart_disease: parseAngka("heart_disease"),
-    ever_married: document.getElementById("ever_married").value,
-    work_type: document.getElementById("work_type").value,
-    Residence_type: document.getElementById("Residence_type").value,
-    avg_glucose_level: parseAngka("avg_glucose_level"),
-    bmi: parseAngka("bmi"),
-    smoking_status: document.getElementById("smoking_status").value
-  };
+  const data = Object.fromEntries(new FormData(e.target));
+  for (const k of angka) data[k] = data[k].trim() === "" ? null : Number(data[k]);
 
-  const kotak = document.getElementById("hasil");
-  const t0 = performance.now();
+  const kotak = $("hasil");
+  kotak.style.display = "block";
   try {
-    const r = await fetch(API_PREDIKSI, {
+    const r = await fetch("api/prediksi", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
     });
-    const total = performance.now() - t0;
     const j = await r.json();
-    kotak.style.display = "block";
 
     if (!r.ok) {
       kotak.className = "galat";
-      document.getElementById("h-label").textContent = "Masukan ditolak server";
-      document.getElementById("h-model").textContent = "-";
-      document.getElementById("h-tau").textContent = "-";
-      document.getElementById("h-peluang").textContent = j.galat;
-      document.getElementById("h-batang").style.width = "0";
-      document.getElementById("h-waktu").textContent = `Kode status HTTP ${r.status}`;
+      kotak.textContent = `Ditolak server (${r.status}): ${j.galat}`;
       return;
     }
 
     kotak.className = "";
-    document.getElementById("h-label").textContent = j.label;
-    document.getElementById("h-model").textContent = j.nama_model;
-    document.getElementById("h-tau").textContent = j.threshold;
-    document.getElementById("h-peluang").textContent = `${j.peluang_stroke.toFixed(6)} (${(j.peluang_stroke * 100).toFixed(2)}%)`;
-    document.getElementById("h-batang").style.width = `${(100 * j.peluang_stroke).toFixed(1)}%`;
-    document.getElementById("h-waktu").textContent =
-      `Waktu model ${j.waktu_model_ms.toFixed(2)} ms | Waktu total di browser ${total.toFixed(1)} ms`;
+    kotak.innerHTML = `<strong></strong><br>Peluang stroke: <span></span><br><small></small>`;
+    kotak.querySelector("strong").textContent = j.label;
+    kotak.querySelector("span").textContent = `${(j.peluang_stroke * 100).toFixed(2)}%`;
+    kotak.querySelector("small").textContent =
+      `${j.nama_model}, threshold ${j.threshold}`;
 
-    nomor += 1;
     const tr = document.createElement("tr");
-    [nomor, j.nama_model, data.age, data.avg_glucose_level, data.bmi, j.peluang_stroke.toFixed(4), j.label]
-      .forEach((v, idx) => {
-        const td = document.createElement("td");
-        if (idx >= 2 && idx <= 5) td.className = "num";
-        td.textContent = v;
-        tr.appendChild(td);
-      });
-    document.getElementById("riwayat").prepend(tr);
+    for (const v of [++nomor, j.nama_model, data.age, data.avg_glucose_level, data.bmi, j.peluang_stroke.toFixed(4), j.label]) {
+      tr.appendChild(document.createElement("td")).textContent = v;
+    }
+    $("riwayat").prepend(tr);
   } catch (err) {
-    kotak.style.display = "block";
     kotak.className = "galat";
-    document.getElementById("h-label").textContent = "Server tidak dapat dihubungi";
-    document.getElementById("h-peluang").textContent = String(err);
+    kotak.textContent = `Server tidak dapat dihubungi: ${err}`;
   }
 });
 </script>
